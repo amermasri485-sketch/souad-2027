@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>كل عام وأنتِ بخير يا سعاد ✨ 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    :root {
+      --gold: #ffd166;
+      --gold-light: #fff3b0;
+      --rose: #ff4d6d;
+      --bg-dark: #070913;
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 215, 130, 0.28);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 20%, #161b3a 0%, #090c1c 55%, #04050c 100%);
+      font-family: 'Tajawal', sans-serif;
+      color: #fff;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at center, rgba(20, 26, 58, 0.85), rgba(5, 7, 16, 0.96));
+      backdrop-filter: blur(12px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    #lock-screen.unlocked {
+      opacity: 0;
+      transform: scale(1.08);
+      pointer-events: none;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 370px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 0 25px rgba(255, 209, 102, 0.08);
+    }
+
+    .lock-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 209, 102, 0.15);
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      color: var(--gold);
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    .lock-title {
+      font-family: 'Amiri', serif;
+      font-size: 2rem;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    .lock-sub {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 22px;
+      direction: ltr;
+    }
+
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 209, 102, 0.5);
+      background: transparent;
+      transition: all 0.2s ease;
+    }
+
+    .pin-dot.filled {
+      background: var(--gold);
+      border-color: var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+      transform: scale(1.15);
+    }
+
+    .pin-dots.shake {
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-6px); }
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      direction: ltr;
+    }
+
+    .key-btn {
+      height: 58px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 1.4rem;
+      font-weight: 700;
+      font-family: 'Tajawal', sans-serif;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .key-btn:active {
+      transform: scale(0.92);
+      background: rgba(255, 209, 102, 0.25);
+      border-color: var(--gold);
+    }
+
+    .key-btn.action {
+      font-size: 1rem;
+      color: var(--gold);
+    }
+
+    #celebration-ui {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 18px 30px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    #celebration-ui.visible {
+      opacity: 1;
+    }
+
+    .top-banner {
+      text-align: center;
+      pointer-events: auto;
+      margin-top: 6px;
+    }
+
+    .year-tag {
+      display: inline-block;
+      padding: 5px 16px;
+      border-radius: 999px;
+      background: rgba(255, 209, 102, 0.16);
+      border: 1px solid rgba(255, 209, 102, 0.4);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .hero-name {
+      font-family: 'Amiri', serif;
+      font-size: clamp(2.8rem, 9vw, 4.4rem);
+      font-weight: 700;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #fff6cc 0%, #ffd166 45%, #ff8fa3 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 18px rgba(255, 209, 102, 0.35));
+    }
+
+    .hint-touch {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: 6px;
+    }
+
+    .message-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(12, 16, 36, 0.62);
+      border: 1px solid rgba(255, 209, 102, 0.28);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 20px 22px;
+      text-align: center;
+      pointer-events: auto;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+      transition: transform 0.3s ease;
+    }
+
+    .message-text {
+      font-family: 'Amiri', serif;
+      font-size: 1.35rem;
+      line-height: 1.75;
+      color: #fff8e7;
+      min-height: 95px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      width: 100%;
+      max-width: 460px;
+      pointer-events: auto;
+    }
+
+    .btn {
+      border: 1px solid rgba(255, 209, 102, 0.4);
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 16px;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ffd166, #ff758f);
+      color: #140c1c;
+      border: none;
+      box-shadow: 0 6px 24px rgba(255, 117, 143, 0.4);
+    }
+
+    .lantern {
+      position: fixed;
+      bottom: -80px;
+      z-index: 5;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: floatUp linear forwards;
+    }
+
+    .lantern-body {
+      width: 34px;
+      height: 46px;
+      border-radius: 14px 14px 8px 8px;
+      background: radial-gradient(circle at 50% 60%, #fff3b0, #ff9f1c 70%, #e76f51 100%);
+      box-shadow: 0 0 24px rgba(255, 183, 3, 0.85);
+    }
+
+    .lantern-wish {
+      margin-top: 6px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 209, 102, 0.4);
+      color: var(--gold-light);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.85);
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-115vh) translateX(var(--drift, 30px)) scale(1.1);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="sky"></canvas>
+
+  <div id="lock-screen">
+    <div class="lock-card">
+      <div class="lock-badge">✨ مفاجأة رأس السنة 2027 ✨</div>
+      <h1 class="lock-title">خاص لـ سعاد</h1>
+      <p class="lock-sub">أدخلي الرمز السري لفتح البطاقة</p>
+
+      <div class="pin-dots" id="pin-dots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+
+      <div class="keypad">
+        <button class="key-btn" data-key="1">1</button>
+        <button class="key-btn" data-key="2">2</button>
+        <button class="key-btn" data-key="3">3</button>
+        <button class="key-btn" data-key="4">4</button>
+        <button class="key-btn" data-key="5">5</button>
+        <button class="key-btn" data-key="6">6</button>
+        <button class="key-btn" data-key="7">7</button>
+        <button class="key-btn" data-key="8">8</button>
+        <button class="key-btn" data-key="9">9</button>
+        <button class="key-btn action" id="clear-btn">مسح</button>
+        <button class="key-btn" data-key="0">0</button>
+        <button class="key-btn action" id="del-btn">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="celebration-ui">
+    <div class="top-banner">
+      <div class="year-tag">🎆 HAPPY NEW YEAR 2027 🎆</div>
+      <h1 class="hero-name">سُعاد</h1>
+      <p class="hint-touch">المسي أو اسحبي إصبعكِ في السماء لإطلاق الألعاب النارية ✨</p>
+    </div>
+
+    <div class="message-card" id="message-card">
+      <p class="message-text" id="message-text">
+        كل عام وأنتِ أجمل بداياتي يا سعاد… عام 2027 يبتسم لأنه يبدأ بوجودكِ ✨❤️
+      </p>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="next-msg-btn">💌 رسالة تالية</button>
+      <button class="btn" id="lantern-btn">🏮 أطلقي أمنية 2027</button>
+      <button class="btn btn-primary" id="grand-btn">🎆 احتفال كبير باسم سعاد</button>
+    </div>
+  </div>
+
+  <script>
+    const PASSCODE = "14112025";
+    let entered = "";
+    let isUnlocked = false;
+
+    const messages = [
+      "كل عام وأنتِ أجمل بداياتي يا سعاد… عام 2027 يبتسم لأنه يبدأ بوجودكِ ✨❤️",
+      "في ليلة رأس السنة، أمنيتي الوحيدة أن تبقى ضحكتكِ تضيء أيامي طوال 2027 🌟",
+      "سعاد… وجودكِ في حياتي هو أجمل حدث في كل الأعوام، كل سنة وأنتِ بخير وسعادة 💫",
+      "مع أول لحظات 2027، أهديكِ قلباً يتمنى لكِ عاماً مليئاً بالفرح وتحقيق كل الأحلام 🎆💖",
+      "أنتِ لستِ مجرد اسم، أنتِ الفرحة التي تجعل لكل عام معنى مختلفاً يا سعاد 🌹✨"
+    ];
+
+    const wishes = [
+      "سعادة دائمة لسعاد ✨",
+      "تحقيق كل أحلامكِ 2027 🌟",
+      "ضحكة لا تغيب 💖",
+      "عام مليء بالحب والفرح 🎆",
+      "أجمل أيام العمر معكِ 🌹"
+    ];
+
+    let msgIndex = 0;
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playSparkSound(freq = 520) {
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.18);
+      } catch (e) {}
+    }
+
+    const dots = document.querySelectorAll('.pin-dot');
+    const pinDotsWrap = document.getElementById('pin-dots');
+
+    function updateDots() {
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('filled', i < entered.length);
+      });
+    }
+
+    function handleDigit(digit) {
+      if (isUnlocked || entered.length >= PASSCODE.length) return;
+      entered += digit;
+      playSparkSound(440 + entered.length * 40);
+      updateDots();
+
+      if (entered.length === PASSCODE.length) {
+        if (entered === PASSCODE) {
+          unlockCard();
+        } else {
+          pinDotsWrap.classList.add('shake');
+          playSparkSound(180);
+          setTimeout(() => {
+            pinDotsWrap.classList.remove('shake');
+            entered = "";
+            updateDots();
+          }, 420);
+        }
+      }
+    }
+
+    document.querySelectorAll('[data-key]').forEach(btn => {
+      btn.addEventListener('click', () => handleDigit(btn.dataset.key));
+    });
+
+    document.getElementById('clear-btn').addEventListener('click', () => {
+      entered = "";
+      updateDots();
+    });
+
+    document.getElementById('del-btn').addEventListener('click', () => {
+      entered = entered.slice(0, -1);
+      updateDots();
+    });
+
+    function unlockCard() {
+      isUnlocked = true;
+      playSparkSound(880);
+      document.getElementById('lock-screen').classList.add('unlocked');
+      document.getElementById('celebration-ui').classList.add('visible');
+      grandCelebration();
+    }
+
+    const canvas = document.getElementById('sky');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    });
+
+    const stars = Array.from({ length: 110 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.6 + 0.4,
+      a: Math.random(),
+      s: Math.random() * 0.02 + 0.005
+    }));
+
+    let particles = [];
+    const palette = ['#ffd166', '#ff4d6d', '#06d6a0', '#4cc9f0', '#f72585', '#fff3b0'];
+
+    function createFirework(x, y, count = 48, hearts = false) {
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+        const speed = Math.random() * 4.5 + 1.8;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: Math.random() * 0.015 + 0.012,
+          color: Math.random() > 0.3 ? color : '#ffffff',
+          size: Math.random() * 2.6 + 1.2,
+          heart: hearts && i % 4 === 0
+        });
+      }
+      playSparkSound(360 + Math.random() * 320);
+    }
+
+    function drawHeart(x, y, size, color, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.bezierCurveTo(x - size, y - size, x - size * 2, y + size / 2, x, y + size * 1.8);
+      ctx.bezierCurveTo(x + size * 2, y + size / 2, x + size, y - size, x, y);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animate() {
+      ctx.fillStyle = 'rgba(7, 9, 19, 0.22)';
+      ctx.fillRect(0, 0, W, H);
+
+      for (const st of stars) {
+        st.a += st.s;
+        const alpha = 0.3 + Math.abs(Math.sin(st.a)) * 0.7;
+        ctx.fillStyle = `rgba(255, 248, 220, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.045;
+        p.vx *= 0.985;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        if (p.heart) {
+          drawHeart(p.x, p.y, p.size * 2.2, '#ff4d6d', p.alpha);
+        } else {
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    let isPointerDown = false;
+    let lastBurst = 0;
+
+    function triggerAt(x, y) {
+      if (!isUnlocked) return;
+      const now = Date.now();
+      if (now - lastBurst > 90) {
+        createFirework(x, y, 42, true);
+        lastBurst = now;
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      isPointerDown = true;
+      triggerAt(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (isPointerDown) triggerAt(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('pointerup', () => {
+      isPointerDown = false;
+    });
+
+    document.getElementById('next-msg-btn').addEventListener('click', () => {
+      msgIndex = (msgIndex + 1) % messages.length;
+      const el = document.getElementById('message-text');
+      el.style.opacity = 0;
+      setTimeout(() => {
+        el.textContent = messages[msgIndex];
+        el.style.opacity = 1;
+      }, 180);
+      createFirework(W * 0.5, H * 0.35, 36, true);
+    });
+
+    document.getElementById('lantern-btn').addEventListener('click', () => {
+      const lantern = document.createElement('div');
+      lantern.className = 'lantern';
+      lantern.style.left = (15 + Math.random() * 70) + 'vw';
+      lantern.style.setProperty('--drift', ((Math.random() - 0.5) * 120) + 'px');
+      const dur = 7 + Math.random() * 3;
+      lantern.style.animationDuration = dur + 's';
+
+      const wish = wishes[Math.floor(Math.random() * wishes.length)];
+      lantern.innerHTML = `<div class="lantern-body"></div><div class="lantern-wish">${wish}</div>`;
+      document.body.appendChild(lantern);
+      playSparkSound(660);
+
+      setTimeout(() => lantern.remove(), dur * 1000);
+    });
+
+    function grandCelebration() {
+      for (let i = 0; i < 7; i++) {
+        setTimeout(() => {
+          createFirework(
+            W * (0.15 + Math.random() * 0.7),
+            H * (0.15 + Math.random() * 0.45),
+            65,
+            true
+          );
+        }, i * 320);
+      }
+    }
+
+    document.getElementById('grand-btn').addEventListener('click', grandCelebration);
+
+    setInterval(() => {
+      if (isUnlocked && Math.random() > 0.35) {
+        createFirework(
+          W * (0.15 + Math.random() * 0.7),
+          H * (0.15 + Math.random() * 0.45),
+          40,
+          false
+        );
+      }
+    }, 2200);
+  </script>
+</body>
+</html>
